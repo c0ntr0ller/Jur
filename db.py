@@ -1,4 +1,15 @@
-# db.py
+# ============================================================================
+# db.py — подключение к Firebird
+#
+# Назначение:
+#   Формирует конфиг fbfast.FirebirdConfig из settings и предоставляет
+#   асинхронный контекстный менеджер fb_pool() для инициализации и
+#   корректного закрытия пула соединений в lifespan FastAPI.
+#
+# Использование:
+#   from db import fb_pool
+#   app = FastAPI(lifespan=fb_pool)
+# ============================================================================
 from contextlib import asynccontextmanager
 
 import fbfast

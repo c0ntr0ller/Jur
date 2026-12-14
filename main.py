@@ -1,4 +1,21 @@
-# main.py
+# ============================================================================
+# main.py — FastAPI-приложение
+#
+# Назначение:
+#   Точка входа API. Поднимает пул соединений с Firebird (через db.fb_pool)
+#   и описывает эндпоинты. Сейчас реализован один эндпоинт:
+#
+#     POST /get_ls
+#       Тело: {"ls_str": "123,456", "min_debt": 0, "pls_only": false}
+#       Ответ: JSON-массив объектов {id, g_licschet, saldo, debt_depth, detail}
+#
+#   SQL-запрос и константы берутся из settings.py (api.ini + .env).
+#   Десятичные значения (Decimal) приводятся к float при отдаче в JSON.
+#
+# Запуск (без контейнера):
+#   uvicorn main:app --host 0.0.0.0 --port 8000
+# ============================================================================
+
 from decimal import Decimal
 
 from fastapi import FastAPI, HTTPException
