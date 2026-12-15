@@ -11,13 +11,12 @@
 #   если что-то забыли добавить.
 #
 # Экспортирует:
+#   LOG_LEVEL     — уровень логирования (из [logging], по умолчанию INFO)
 #   FB_CHARSET    — кодировка подключения (из [const])
 #   QUERY_GET_LS  — SQL эндпоинта /get_ls (из [queries])
 #   settings      — объект с параметрами подключения к БД (из .env)
 # ============================================================================
-
 import configparser
-import os
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -31,9 +30,7 @@ config = configparser.ConfigParser(interpolation=None)
 config.read(_INI_PATH, encoding="utf-8")
 
 if "const" not in config or "queries" not in config:
-    raise ValueError(
-        f"Секции 'const' и 'queries' не найдены в {_INI_PATH}"
-    )
+    raise ValueError(f"Секции 'const' и 'queries' не найдены в {_INI_PATH}")
 
 
 def _require(section: str, key: str) -> str:
@@ -43,10 +40,14 @@ def _require(section: str, key: str) -> str:
     return value.strip()
 
 
+# Логирование
+LOG_LEVEL = config.get("logging", "level", fallback="INFO").strip()
+
 # Константы
 FB_CHARSET = config["const"].get("FB_CHARSET", "UTF8").strip()
 
 # SQL-запросы
+QUERY_GET_LSALL = _require("queries", "query_get_lsall")
 QUERY_GET_LS = _require("queries", "query_get_ls")
 
 
@@ -64,6 +65,6 @@ class Settings(BaseSettings):
     fb_database: str
     fb_user: str = "SYSDBA"
     fb_password: str
-
+    fb_role: str | None = None
 
 settings = Settings()

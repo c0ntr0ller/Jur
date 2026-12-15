@@ -8,5 +8,5 @@
 
 fastapi
 uvicorn[standard]
-fbfast
+firebird-driver
 pydantic-settings

@@ -1,37 +1,40 @@
 # ============================================================================
-# db.py — подключение к Firebird
+# db.py — подключение к Firebird (firebird-driver)
 #
 # Назначение:
-#   Формирует конфиг fbfast.FirebirdConfig из settings и предоставляет
-#   асинхронный контекстный менеджер fb_pool() для инициализации и
-#   корректного закрытия пула соединений в lifespan FastAPI.
+#   Предоставляет синхронное подключение к Firebird через контекстный
+#   менеджер get_connection(). firebird-driver синхронный, поэтому
+#   эндпоинты в main.py объявлены как def — FastAPI автоматически
+#   выполняет их в пуле потоков, не блокируя event loop.
+#
+#   Соединение создаётся на каждый запрос: API вызывается периодически
+#   (пакетное обновление), накладные расходы на подключение незаметны,
+#   зато нет риска «мёртвого» долгоживущего соединения после простоя.
 #
 # Использование:
-#   from db import fb_pool
-#   app = FastAPI(lifespan=fb_pool)
+#   from db import get_connection
+#   with get_connection() as conn:
+#       cur = conn.cursor()
+#       ...
 # ============================================================================
-from contextlib import asynccontextmanager
-
-import fbfast
-
+from contextlib import contextmanager
+from firebird.driver import connect
 from settings import FB_CHARSET, settings
 
 
-def build_fb_config() -> fbfast.FirebirdConfig:
-    return fbfast.FirebirdConfig(
-        host=settings.fb_host,
-        port=settings.fb_port,
-        database=settings.fb_database,
+@contextmanager
+def get_connection():
+    # Формируем DSN: host/port:database
+    dsn = f"{settings.fb_host}/{settings.fb_port}:{settings.fb_database}"
+
+    conn = connect(
+        dsn,  # позиционный параметр database (DSN)
         user=settings.fb_user,
         password=settings.fb_password,
         charset=FB_CHARSET,
+        role=settings.fb_role,  # None, если не задана — драйвер не будет передавать роль
     )
-
-
-@asynccontextmanager
-async def fb_pool():
-    await fbfast.init_pool_async(build_fb_config(), name="default")
     try:
-        yield
+        yield conn
     finally:
-        await fbfast.close_pool_async()
+        conn.close()
