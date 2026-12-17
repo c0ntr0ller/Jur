@@ -14,6 +14,7 @@
 #   LOG_LEVEL     — уровень логирования (из [logging], по умолчанию INFO)
 #   FB_CHARSET    — кодировка подключения (из [const])
 #   QUERY_GET_LS  — SQL эндпоинта /get_ls (из [queries])
+#   QUERY_GET_PAYS  — SQL эндпоинта /get_pays (из [queries])
 #   settings      — объект с параметрами подключения к БД (из .env)
 # ============================================================================
 import configparser
@@ -47,8 +48,9 @@ LOG_LEVEL = config.get("logging", "level", fallback="INFO").strip()
 FB_CHARSET = config["const"].get("FB_CHARSET", "UTF8").strip()
 
 # SQL-запросы
-QUERY_GET_LSALL = _require("queries", "query_get_lsall")
 QUERY_GET_LS = _require("queries", "query_get_ls")
+
+QUERY_GET_PAYS = _require("queries", "query_get_pays")
 
 
 # ---------- .env ----------
